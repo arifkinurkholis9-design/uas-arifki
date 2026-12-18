@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LarisinAI — Asisten Penulis Deskripsi Produk UMKM</title>
+    <style>
+        :root {
+            --bg: #f4f6f3;
+            --surface: #ffffff;
+            --primary: #1f5c48;
+            --primary-hover: #174636;
+            --accent: #e8f2ee;
+            --text: #1c2522;
+            --muted: #5c6b65;
+            --border: #dce3df;
+            --danger-bg: #fef2f2;
+            --danger-text: #b91c1c;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 24px 16px 48px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+            margin-bottom: 10px;
+        }
+
+        header h1 {
+            font-size: clamp(1.65rem, 3.5vw, 2.25rem);
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--muted);
+            max-width: 620px;
+            margin: 0 auto;
+            font-size: 0.98rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1.08fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        @media (max-width: 800px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(28, 37, 34, 0.05);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-subtitle {
+            font-size: 0.86rem;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
+        .preset-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .preset-btn {
+            background: var(--accent);
+            color: var(--primary);
+            border: 1px solid transparent;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .preset-btn:hover {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.86rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            color: var(--text);
+            background: #ffffff;
+            transition: border-color 0.15s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea {
+            min-height: 104px;
+            resize: vertical;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            padding: 12px 18px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            margin-top: 6px;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .output-box {
+            background: #f9fbfa;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            min-height: 330px;
+            font-size: 0.93rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .output-placeholder {
+            color: var(--muted);
+            text-align: center;
+            padding: 70px 16px;
+            font-size: 0.92rem;
+        }
+
+        .error-box {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.88rem;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .model-tag {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .copy-btn {
+            background: #ffffff;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <span class="badge">UAS PENGANTAR BIG DATA &bull; AI UNTUK UMKM</span>
+            <h1>LarisinAI — Penulis Deskripsi Produk UMKM</h1>
+            <p>Masukkan detail singkat produk Anda, dan model AI akan menyusun judul marketplace, deskripsi persuasif, poin keunggulan, serta caption promosi siap pakai.</p>
+        </header>
+
+        <main class="grid">
+            <section class="card">
+                <div class="card-title">1. Detail Produk UMKM</div>
+                <p class="card-subtitle">Isi sendiri atau klik salah satu contoh cepat di bawah:</p>
+
+                <div class="preset-bar">
+                    <button type="button" class="preset-btn" data-preset="fesyen">Contoh 1: Kemeja Linen</button>
+                    <button type="button" class="preset-btn" data-preset="kuliner">Contoh 2: Kopi Gula Aren</button>
+                    <button type="button" class="preset-btn" data-preset="kerajinan">Contoh 3: Tas Rajut</button>
+                </div>
+
+                <form id="productForm">
+                    <div class="form-group">
+                        <label for="namaProduk">Nama Produk *</label>
+                        <input type="text" id="namaProduk" placeholder="Contoh: Kemeja Linen Senja Relaxed Fit" required>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="form-group">
+                            <label for="kategori">Kategori Produk</label>
+                            <select id="kategori">
+                                <option value="Fesyen & Pakaian">Fesyen &amp; Pakaian</option>
+                                <option value="Kuliner & Minuman">Kuliner &amp; Minuman</option>
+                                <option value="Kerajinan & Aksesoris">Kerajinan &amp; Aksesoris</option>
+                                <option value="Kecantikan & Perawatan">Kecantikan &amp; Perawatan</option>
+                                <option value="Kebutuhan Rumah Tangga">Kebutuhan Rumah Tangga</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="harga">Kisaran Harga (Opsional)</label>
+                            <input type="text" id="harga" placeholder="Contoh: Rp149.000">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="keunggulan">Bahan, Ukuran, atau Keunggulan Utama *</label>
+                        <textarea id="keunggulan" placeholder="Contoh: Bahan katun linen adem dan menyerap keringat, jahitan rapi, ukuran S-XL, cocok untuk kuliah, kerja, maupun santai." required></textarea>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="form-group">
+                            <label for="platform">Platform Tujuan</label>
+                            <select id="platform">
+                                <option value="Marketplace (Shopee / Tokopedia)">Marketplace (Shopee / Tokopedia)</option>
+                                <option value="Instagram & TikTok">Instagram &amp; TikTok</option>
+                                <option value="Katalog & Broadcast WhatsApp">Katalog &amp; WhatsApp</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gayaBahasa">Gaya Bahasa</label>
+                            <select id="gayaBahasa">
+                                <option value="Ramah, Santai, dan Persuasif">Ramah &amp; Santai</option>
+                                <option value="Profesional dan Elegan">Profesional &amp; Elegan</option>
+                                <option value="Antusias dan Penuh Semangat Promo">Antusias &amp; Promo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">Buat Deskripsi dengan AI</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <div class="card-title">
+                    <span>2. Hasil Deskripsi &amp; Caption AI</span>
+                </div>
+                <p class="card-subtitle">Teks disusun langsung oleh model AI melalui OpenRouter.</p>
+
+                <div class="error-box" id="errorBox"></div>
+
+                <div class="output-box" id="outputBox">
+                    <div class="output-placeholder">
+                        Belum ada hasil. Silakan isi detail produk di sebelah kiri lalu tekan tombol <strong>Buat Deskripsi dengan AI</strong>.
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <span class="model-tag" id="modelTag">Status: Siap menerima masukan</span>
+                    <button type="button" class="copy-btn" id="copyBtn" style="display: none;">Salin Hasil</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            Dibuat oleh <strong>Arifki Nurkholis (251011701011)</strong> &bull; Tugas UAS Pengantar Big Data
+        </footer>
+    </div>
+
+    <script>
+        const presets = {
+            fesyen: {
+                namaProduk: 'Kemeja Linen Senja Relaxed Fit',
+                kategori: 'Fesyen & Pakaian',
+                harga: 'Rp189.000',
+                keunggulan: 'Bahan linen katun ringan dan sejuk di kulit, potongan relaxed fit rapi, warna earth tone netral, tersedia ukuran S sampai XL, cocok dipakai kuliah maupun kerja kasual.',
+                platform: 'Marketplace (Shopee / Tokopedia)',
+                gayaBahasa: 'Profesional dan Elegan'
+            },
+            kuliner: {
+                namaProduk: 'Kopi Susu Gula Aren Asli Kemasan 1 Liter',
+                kategori: 'Kuliner & Minuman',
+                harga: 'Rp65.000',
+                keunggulan: 'Menggunakan biji kopi Arabika-Robusta segar, gula aren murni tanpa pemanis buatan, susu creamy, tahan 5 hari di kulkas, pas untuk 5-6 gelas di rumah atau kantor.',
+                platform: 'Katalog & Broadcast WhatsApp',
+                gayaBahasa: 'Ramah, Santai, dan Persuasif'
+            },
+            kerajinan: {
+                namaProduk: 'Tas Bahu Rajut Katun Handmade',
+                kategori: 'Kerajinan & Aksesoris',
+                harga: 'Rp125.000',
+                keunggulan: 'Dirajut manual oleh pengrajin lokal dengan benang katun tebal berkualitas, dilengkapi furing dalam dan kancing magnet, muat dompet, HP, serta buku catatan kecil.',
+                platform: 'Instagram & TikTok',
+                gayaBahasa: 'Antusias dan Penuh Semangat Promo'
+            }
+        };
+
+        const form = document.getElementById('productForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const outputBox = document.getElementById('outputBox');
+        const errorBox = document.getElementById('errorBox');
+        const modelTag = document.getElementById('modelTag');
+        const copyBtn = document.getElementById('copyBtn');
+
+        let latestRawText = '';
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const item = presets[btn.dataset.preset];
+                if (!item) return;
+                document.getElementById('namaProduk').value = item.namaProduk;
+                document.getElementById('kategori').value = item.kategori;
+                document.getElementById('harga').value = item.harga;
+                document.getElementById('keunggulan').value = item.keunggulan;
+                document.getElementById('platform').value = item.platform;
+                document.getElementById('gayaBahasa').value = item.gayaBahasa;
+            });
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const payload = {
+                namaProduk: document.getElementById('namaProduk').value.trim(),
+                kategori: document.getElementById('kategori').value,
+                harga: document.getElementById('harga').value.trim(),
+                keunggulan: document.getElementById('keunggulan').value.trim(),
+                platform: document.getElementById('platform').value,
+                gayaBahasa: document.getElementById('gayaBahasa').value
+            };
+
+            errorBox.style.display = 'none';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sedang Menyusun dengan AI...';
+            copyBtn.style.display = 'none';
+            modelTag.textContent = 'Status: Menghubungi model AI di OpenRouter...';
+            outputBox.innerHTML = '<div class="output-placeholder">Mohon tunggu sebentar, model AI sedang menulis deskripsi terbaik untuk produk Anda...</div>';
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Gagal mendapatkan jawaban dari server.');
+                }
+
+                latestRawText = data.reply || '';
+                outputBox.textContent = latestRawText;
+                modelTag.textContent = 'Model AI: ' + (data.model || 'OpenRouter Free Model');
+                copyBtn.style.display = 'inline-block';
+            } catch (err) {
+                errorBox.textContent = err.message || 'Terjadi gangguan jaringan saat menghubungi server.';
+                errorBox.style.display = 'block';
+                outputBox.innerHTML = '<div class="output-placeholder">Belum dapat menampilkan hasil. Silakan periksa pesan kesalahan di atas lalu coba kembali.</div>';
+                modelTag.textContent = 'Status: Gagal memuat jawaban';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Buat Deskripsi dengan AI';
+            }
+        });
+
+        copyBtn.addEventListener('click', async () => {
+            if (!latestRawText) return;
+            try {
+                await navigator.clipboard.writeText(latestRawText);
+                const original = copyBtn.textContent;
+                copyBtn.textContent = 'Tersalin!';
+                setTimeout(() => { copyBtn.textContent = original; }, 1800);
+            } catch (_) {
+                alert('Gagal menyalin otomatis. Silakan blok teks dan tekan Ctrl+C.');
+            }
+        });
+    </script>
+</body>
+</html>
