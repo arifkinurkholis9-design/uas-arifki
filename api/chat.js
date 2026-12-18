@@ -10,7 +10,7 @@ const FALLBACK_FREE_MODELS = [
     'openrouter/free',
     'meta-llama/llama-3.3-70b-instruct:free',
     'google/gemma-3-27b-it:free',
-    'mistralai/mistral-small-3.1-24b-instruct:free',
+    
 ];
 
 module.exports = async function handler(req, res) {
